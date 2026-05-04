@@ -79,7 +79,14 @@
                 <div class="card-body small">
                     <h2 class="h6 text-muted">Generated document</h2>
                     <p class="mb-1">Public ID: <code>{{ $documentRequest->document->public_id }}</code></p>
-                    <p class="mb-0">Verification: <a href="{{ route('verify.show', $documentRequest->document->public_id) }}" target="_blank">{{ route('verify.show', $documentRequest->document->public_id) }}</a></p>
+                    @if($qrDataUri && $verifyUrl)
+                        <div class="text-center my-2">
+                            <img src="{{ $qrDataUri }}" alt="Verification QR" class="img-fluid" style="max-width: 180px;">
+                        </div>
+                        <p class="mb-0 text-break">Verification: <a href="{{ $verifyUrl }}" target="_blank">{{ $verifyUrl }}</a></p>
+                    @else
+                        <p class="mb-0">Verification: <a href="{{ route('verify.show', $documentRequest->document->public_id) }}" target="_blank">{{ route('verify.show', $documentRequest->document->public_id) }}</a></p>
+                    @endif
                 </div>
             </div>
         @endif

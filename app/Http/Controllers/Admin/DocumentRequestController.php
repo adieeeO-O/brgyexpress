@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\DocumentRequestStatusMail;
 use App\Models\Document;
 use App\Models\DocumentRequest;
+use App\Services\QrCodeService;
 use App\Services\SmsMockService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -46,11 +47,18 @@ class DocumentRequestController extends Controller
         return view('admin.document_requests.index', compact('requests'));
     }
 
-    public function show(DocumentRequest $documentRequest)
+    public function show(DocumentRequest $documentRequest, QrCodeService $qr)
     {
         $documentRequest->load(['user', 'document', 'payments', 'processor']);
 
-        return view('admin.document_requests.show', compact('documentRequest'));
+        $qrDataUri = null;
+        $verifyUrl = null;
+        if ($documentRequest->document) {
+            $verifyUrl = route('verify.show', $documentRequest->document->public_id);
+            $qrDataUri = $qr->dataUriForText($verifyUrl);
+        }
+
+        return view('admin.document_requests.show', compact('documentRequest', 'qrDataUri', 'verifyUrl'));
     }
 
     public function updateNotes(Request $request, DocumentRequest $documentRequest): RedirectResponse
